@@ -205,6 +205,9 @@
     @media (prefers-reduced-motion: reduce) { .cs-slide:not([hidden]) { animation: none; } }
   </style>
   <link rel="stylesheet" href="assets/site.css">
+  <!-- Agent « Joseph » : adresse de l'API (même serveur par défaut ; mettre l'URL Vercel une fois déployé) -->
+  <meta name="joseph-api" content="/api/joseph">
+  <link rel="stylesheet" href="assets/joseph.css">
 </head>
 
 <body class="font-sans antialiased">
@@ -1259,5 +1262,6 @@
       requestAnimationFrame(frame);
     }
   </script>
+  <script src="assets/joseph.js" defer></script>
 </body>
 </html>

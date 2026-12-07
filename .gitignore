@@ -2,3 +2,7 @@
 index-v1-sobre.html
 .DS_Store
 .vercel
+.env
+.env.*
+!.env.example
+node_modules/
