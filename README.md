@@ -28,3 +28,10 @@ npm run dev            # http://localhost:8080
 ```
 
 En ligne : GitHub Pages ne sait pas exécuter `api/joseph.js`. Sur la version GitHub Pages, la fenêtre affiche « Joseph est hors ligne » avec l'email. Pour l'activer en ligne, déployer le dossier sur Vercel (la route `/api/joseph` y fonctionne telle quelle), ajouter la même clé (ex. `GROQ_API_KEY`) dans les variables d'environnement Vercel, puis mettre l'URL complète dans `<meta name="joseph-api">` de `index.html`.
+
+### Base de faits (Supabase)
+Projet Supabase `joseph-portfolio` (organisation abotis, Paris). Table `faits` : un fait par ligne, avec sa catégorie, sa source et sa fiabilité.
+À chaque question, `api/joseph.js` appelle `chercher_faits(question)`, qui renvoie les 5 faits confirmés les plus proches, ajoutés au profil de `api/_profil.js`.
+- Ajouter ou corriger un fait : Supabase → Table Editor → `faits`.
+- `fiabilite = a_confirmer` : jamais envoyé à Joseph (liste des points à compléter).
+- Variables : `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (dans `.env` et sur Vercel). Sans elles, Joseph répond avec son seul profil.

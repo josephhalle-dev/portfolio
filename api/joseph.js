@@ -76,6 +76,35 @@ function lireMessages(corps) {
   return messages;
 }
 
+// Base de faits Supabase : les faits confirmés les plus proches de la question.
+// Facultative : sans SUPABASE_URL ou si la base ne répond pas en 2,5 s, Joseph répond avec son seul profil.
+async function faitsPertinents(messages) {
+  const url = process.env.SUPABASE_URL?.trim();
+  const cle = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!url || !cle) return "";
+  // La dernière question, plus la précédente pour les relances du type « et ensuite ? ».
+  const questions = messages.filter((m) => m.role === "user").slice(-2).map((m) => m.content).join(" ");
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/chercher_faits`, {
+      method: "POST",
+      headers: { apikey: cle, "Content-Type": "application/json" },
+      body: JSON.stringify({ question: questions, nb: 5 }), // 5 faits : la limite gratuite Groq est de 8 000 tokens/min
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) {
+      console.error("[joseph] Supabase", r.status, (await r.text()).slice(0, 200));
+      return "";
+    }
+    const faits = await r.json();
+    if (!Array.isArray(faits) || !faits.length) return "";
+    return "\n\nFAITS COMPLÉMENTAIRES (base de données de Joseph, aussi vrais que les FAITS ; utilise-les seulement s'ils répondent à la question)\n" +
+      faits.map((x) => `- ${x.sujet} : ${x.contenu}`).join("\n");
+  } catch (e) {
+    console.error("[joseph] Supabase injoignable :", e.message);
+    return "";
+  }
+}
+
 function messageErreur(f, status) {
   if (status === 401 || status === 403) return `Clé API refusée : vérifiez ${f.cle} dans le fichier .env.`;
   if (status === 402) return `Le compte ${f.nom} n'a pas d'offre API active.`;
@@ -112,6 +141,8 @@ export async function POST(request) {
   const messages = lireMessages(corps);
   if (!messages) return erreur(request, 400, "Question vide ou historique invalide.");
 
+  const systeme = PROFIL + (await faitsPertinents(messages));
+
   // Limite gratuite dépassée (429) : on attend le délai indiqué par l'API, puis on réessaie (2 fois max).
   const appeler = () => fetch(f.url, {
       method: "POST",
@@ -122,7 +153,7 @@ export async function POST(request) {
       },
       body: JSON.stringify({
         model: process.env.JOSEPH_MODEL || f.modele,
-        messages: [{ role: "system", content: PROFIL }, ...messages],
+        messages: [{ role: "system", content: systeme }, ...messages],
         max_tokens: 700, // inclut le court raisonnement interne des modèles qui réfléchissent
         temperature: 0.2, // réponses stables, pas d'improvisation
         stream: true,
