@@ -9,7 +9,7 @@
   transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .3s;
 }
 .jo-trigger:hover { transform: translateY(-3px); }
-.jo-trigger .n { display: grid; place-items: center; width: 2.6rem; background: #2759eb; color: #fff; font-size: .95rem; font-weight: 500; }
+.jo-trigger .n { position: relative; width: 4rem; flex: none; background: #2759eb; }
 .jo-trigger .t { display: flex; flex-direction: column; justify-content: center; gap: .15rem; padding: .55rem .9rem; background: #0b0f17; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
 .jo-trigger .t small { font-size: .6rem; color: #9fb4e6; letter-spacing: .05em; }
 .jo-trigger .dot { display: inline-block; width: .42rem; height: .42rem; margin-right: .4rem; border-radius: 50%; background: #3cb46e; vertical-align: .05rem; }
@@ -28,9 +28,11 @@
 .jo-open .jo-panel { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
 
 .jo-head { display: flex; align-items: stretch; border-bottom: 1px solid rgba(255,255,255,.1); }
-.jo-head .n { display: grid; place-items: center; width: 3rem; flex: none; background: #2759eb; font-family: 'IBM Plex Mono', monospace; font-size: 1rem; }
+.jo-head .n { position: relative; width: 4.2rem; flex: none; background: #2759eb; }
 .jo-head .t { flex: 1; padding: .75rem .9rem; }
 .jo-head .t p { margin: 0; }
+.jo-label.is-live { color: #7aa2ff; }
+.jo-label.is-live::before { content: ""; display: inline-block; width: .42rem; height: .42rem; margin-right: .45rem; border-radius: 50%; background: currentColor; vertical-align: .05rem; animation: jo-blink 1s steps(2) infinite; }
 .jo-label { font-family: 'IBM Plex Mono', monospace; font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: #9fb4e6; }
 .jo-head h2 { margin: .15rem 0 0; font-size: 1.02rem; font-weight: 500; line-height: 1.25; }
 .jo-close { flex: none; width: 3rem; background: none; border: 0; border-left: 1px solid rgba(255,255,255,.1); color: inherit; cursor: pointer; font-size: 1.2rem; }
@@ -62,11 +64,62 @@
 .jo-foot { margin: 0; padding: 0 .9rem .7rem; font-size: .7rem; line-height: 1.4; color: #8b93a3; }
 .jo-foot a { color: #9fb4e6; }
 
+/* ---------- Avatar : la tête dépasse du carré bleu ---------- */
+.jo-av {
+  position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1;
+  clip-path: inset(-60% 0 0 0); /* côtés et bas coupés au carré, le haut reste libre */
+  pointer-events: none; user-select: none;
+}
+.jo-av-suivi { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
+.jo-av-corps { position: absolute; inset: 0; transform-origin: 50% 100%; animation: jo-respire 4.8s ease-in-out infinite; }
+.jo-av img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.jo-av .jo-av-lids { opacity: 0; }
+.jo-av.cligne .jo-av-lids { opacity: 1; }
+.jo-trigger .jo-av { width: 112%; left: -6%; }
+.jo-head .jo-av { width: 108%; left: -4%; }
+
+/* États */
+.jo-av[data-etat="ecoute"] .jo-av-corps { animation: jo-ecoute 1.4s ease-in-out infinite; }
+.jo-av[data-etat="reflechit"] .jo-av-corps { animation: jo-respire 2.4s ease-in-out infinite; }
+.jo-av[data-etat="parle"] .jo-av-corps { animation: jo-parle .34s ease-in-out infinite alternate; }
+/* Gestes ponctuels (après les états : ils passent devant le temps de jouer) */
+.jo-av .jo-av-corps.g-salue { animation: jo-g-salue .75s cubic-bezier(.3,1.4,.5,1); }
+.jo-av .jo-av-corps.g-acquiesce { animation: jo-g-acquiesce .8s ease-in-out; }
+.jo-av .jo-av-corps.g-non { animation: jo-g-non .55s ease-in-out; }
+
+@keyframes jo-respire { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5%) scaleY(1.012); } }
+@keyframes jo-ecoute { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-3deg) translateY(2.5%); } }
+@keyframes jo-parle { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-2.2%) rotate(.8deg); } }
+@keyframes jo-g-salue { 0% { transform: none; } 35% { transform: translateY(-13%) rotate(-5deg); } 70% { transform: translateY(-2%) rotate(2deg); } 100% { transform: none; } }
+@keyframes jo-g-acquiesce { 0%, 100% { transform: none; } 25%, 75% { transform: translateY(3.5%) rotate(1deg); } 50% { transform: translateY(-1%); } }
+@keyframes jo-g-non { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
+
+/* ---------- Bulle : Joseph commente le chapitre ---------- */
+.jo-bulle {
+  position: fixed; right: 1rem; bottom: 6rem; z-index: 46;
+  width: min(19rem, calc(100vw - 2rem)); padding: .7rem 2rem .75rem .85rem;
+  border: 0; border-radius: 3px; background: #eef1f6; color: #0b0f17; text-align: left; cursor: pointer;
+  font-family: 'Host Grotesk', system-ui, sans-serif; box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  opacity: 0; transform: translateY(8px) scale(.96); transform-origin: var(--queue, 1.6rem) 100%; pointer-events: none; visibility: hidden;
+  transition: opacity .3s, transform .45s cubic-bezier(.16,1,.3,1), visibility 0s .45s;
+}
+.jo-bulle::after { content: ""; position: absolute; left: var(--queue, 1.2rem); bottom: -.45rem; width: .9rem; height: .9rem; background: #eef1f6; transform: rotate(45deg); }
+.jo-bulle.is-on { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.jo-open .jo-bulle { opacity: 0; visibility: hidden; pointer-events: none; }
+.jo-bulle .who { display: block; margin-bottom: .2rem; font-family: 'IBM Plex Mono', monospace; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #2759eb; }
+.jo-bulle .txt { display: block; font-size: .9rem; line-height: 1.4; }
+.jo-bulle .x { position: absolute; top: .3rem; right: .35rem; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; color: #5b6475; font-size: 1rem; border-radius: 3px; }
+.jo-bulle .x:hover { background: rgba(11,15,23,.08); color: #0b0f17; }
+.jo-bulle:hover .txt { text-decoration: underline; text-decoration-color: #2759eb; text-underline-offset: 3px; }
+
 @media (max-width: 640px) {
   .jo-trigger .t small { display: none; }
   .jo-panel { right: 0; bottom: 0; width: 100vw; height: 100dvh; border: 0; }
+  .jo-head .jo-av { clip-path: inset(0); width: 92%; left: 4%; } /* plein écran : pas de place au-dessus, la tête tient dans le carré */
+  .jo-bulle { bottom: 5.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jo-trigger, .jo-panel { transition: none; }
-  .jo-entry.is-wait .txt::after { animation: none; }
+  .jo-entry.is-wait .txt::after, .jo-label.is-live::before, .jo-av-corps { animation: none !important; }
+  .jo-bulle { transition: opacity .2s, visibility 0s .2s; transform: none; }
 }
