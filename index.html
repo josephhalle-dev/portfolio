@@ -19,18 +19,6 @@
       document.documentElement.classList.add('js');
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { ink: 'var(--ink)', muted: 'var(--muted)', line: 'var(--line)', accent: 'var(--accent)', danger: 'var(--danger)' },
-          fontFamily: { sans: ['"Host Grotesk"', 'system-ui', 'sans-serif'], mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'] },
-          maxWidth: { page: '80rem' },
-        },
-      },
-    };
-  </script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <style>
@@ -189,6 +177,7 @@
     @keyframes cs-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .cs-slide:not([hidden]) { animation: none; } }
   </style>
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 
 <body class="font-sans antialiased">
