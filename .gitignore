@@ -4,5 +4,6 @@ index-v1-sobre.html
 .vercel
 .env
 .env.*
-!.env.example
+.env*
 node_modules/
+!.env.example
