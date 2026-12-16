@@ -22,7 +22,7 @@
     methode: { texte: 'La méthode QCOR en trente secondes\u00a0?', question: 'Expliquez-moi votre méthode QCOR.' },
     projets: { texte: '16 places par créneau à gérer. Je vous raconte le Bar à Teckels\u00a0?', question: 'Racontez-moi le projet du Bar à Teckels.' },
     'etude-de-cas': { texte: 'Ventes en ligne −41\u00a0% depuis 2021. Je vous raconte Maisons du Monde\u00a0?', question: 'Racontez-moi votre étude Maisons du Monde.' },
-    hackathons: { texte: '24 à 48\u00a0h en équipe, puis un jury. On en parle\u00a0?', question: 'Comment travaillez-vous sous pression en hackathon\u00a0?' },
+    hackathons: { texte: 'Quatre jours en équipe, puis un jury. On en parle\u00a0?', question: 'Comment travaillez-vous sous pression en hackathon\u00a0?' },
     competences: { texte: 'Cet agent fait partie de mes preuves en IA. Une question technique\u00a0?', question: 'Comment avez-vous construit cet agent\u00a0?' },
     contact: { texte: 'Une dernière question avant de m’écrire\u00a0?' }
   };
