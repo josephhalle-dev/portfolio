@@ -87,4 +87,4 @@ Compétences
 - Données : Python (Pandas, NumPy), SQL, Power BI, modélisation relationnelle, analyse exploratoire, restitution exécutive. Preuve : étude de cas Maisons du Monde (SQL avec DuckDB, Python).
 
 Contact
-- Email : josephhalle@hotmail.com. LinkedIn : in/joseph-halle. GitHub : josephhalle-dev. Le CV PDF se télécharge sur le portfolio.`;
+- Email : josephhalle@hotmail.com. LinkedIn : https://www.linkedin.com/in/joseph-hall%C3%A9-a37b343b0/ . GitHub : josephhalle-dev. Le CV PDF se télécharge sur le portfolio.`;
